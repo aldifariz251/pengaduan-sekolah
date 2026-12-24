@@ -1,0 +1,31 @@
+{% if obj.paginator.num_pages > 1 %}
+<div class="flex justify-center px-4 py-4 border-t border-gray-100">
+  <nav aria-label="Page navigation">
+    <ul class="flex flex-wrap items-center justify-center gap-1.5 text-xs sm:text-sm">
+      {% if obj.has_previous %}
+        <li>
+          <a class="px-3 py-1.5 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition" href="?page=1{% if query_string %}&{{ query_string }}{% endif %}">First</a>
+        </li>
+        <li>
+          <a class="px-3 py-1.5 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition" href="?page={{ obj.previous_page_number }}{% if query_string %}&{{ query_string }}{% endif %}">Prev</a>
+        </li>
+      {% endif %}
+
+      <li>
+        <span class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-medium">
+          Hal {{ obj.number }} / {{ obj.paginator.num_pages }}
+        </span>
+      </li>
+
+      {% if obj.has_next %}
+        <li>
+          <a class="px-3 py-1.5 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition" href="?page={{ obj.next_page_number }}{% if query_string %}&{{ query_string }}{% endif %}">Next</a>
+        </li>
+        <li>
+          <a class="px-3 py-1.5 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition" href="?page={{ obj.paginator.num_pages }}{% if query_string %}&{{ query_string }}{% endif %}">Last</a>
+        </li>
+      {% endif %}
+    </ul>
+  </nav>
+</div>
+{% endif %}

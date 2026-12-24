@@ -1,0 +1,52 @@
+{% extends 'layout/t_main.html' %}
+{% load static %}
+
+{% block title %}Profil Saya — 17 Report{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto py-4">
+  <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 sm:p-8 text-center">
+    {% if profile.foto %}
+      <img
+        src="{{ profile.foto.url }}"
+        alt="Foto profil {{ request.user.username }}"
+        class="w-28 h-28 sm:w-32 sm:h-32 mx-auto rounded-full object-cover border-4 border-indigo-50 shadow-sm"
+      />
+    {% else %}
+      <img
+        src="{% static 'images/defaultProfile.jpg' %}"
+        alt="Foto profil default"
+        class="w-28 h-28 sm:w-32 sm:h-32 mx-auto rounded-full object-cover border-4 border-indigo-50 shadow-sm"
+      />
+    {% endif %}
+
+    <h1 class="text-xl sm:text-2xl font-bold text-gray-900 mt-4">{{ request.user.username|title }}</h1>
+    <p class="text-xs sm:text-sm text-gray-500 mt-0.5">{{ request.user.email|default:"Email belum diatur" }}</p>
+
+    <div class="mt-6 pt-6 border-t border-gray-100 space-y-3 text-left text-sm">
+      <div class="flex justify-between gap-4 py-1.5 border-b border-gray-50">
+        <span class="font-semibold text-gray-600">Nomor Identitas</span>
+        <span class="text-gray-900 text-right">{{ profile.nomor_identitas|default:"-" }}</span>
+      </div>
+      <div class="flex justify-between gap-4 py-1.5 border-b border-gray-50">
+        <span class="font-semibold text-gray-600">Profesi</span>
+        <span class="text-gray-900 text-right">{{ profile.profesi|default:"-" }}</span>
+      </div>
+      <div class="flex justify-between gap-4 py-1.5">
+        <span class="font-semibold text-gray-600">No. Telp</span>
+        <span class="text-gray-900 text-right">{{ profile.no_telp|default:"-" }}</span>
+      </div>
+    </div>
+
+    <div class="mt-6">
+      <a
+        href="{% url 'editProfile' %}"
+        class="w-full inline-flex items-center justify-center text-sm bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-lg shadow-sm transition"
+      >
+        <i class="fas fa-edit mr-2"></i>
+        <span>Edit Profile</span>
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

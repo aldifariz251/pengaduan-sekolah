@@ -1,0 +1,97 @@
+{% extends 'layout/t_main.html' %}
+{% load static %}
+
+{% block title %}Tambah Data Aduan — 17 Report{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto py-2">
+  <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 sm:p-8">
+    <div class="mb-6">
+      <h1 class="text-xl sm:text-2xl font-bold text-gray-900 text-center">Laporkan Aduan Anda</h1>
+      <p class="text-xs sm:text-sm text-gray-500 text-center mt-1">Sampaikan detail masalah beserta bukti foto jika diperlukan.</p>
+    </div>
+
+    <form class="space-y-5" action="{% url 'addReport' %}" method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <div>
+        <label for="kategori" class="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+          Kategori
+        </label>
+        <select
+          id="kategori"
+          name="kategori"
+          required
+          class="w-full bg-gray-50 border border-gray-300 text-gray-800 text-sm py-2.5 px-3.5 rounded-lg focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none transition"
+        >
+          {% for kat in kategori_choices %}
+            <option value="{{ kat }}">{{ kat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label for="foto" class="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+          Foto (Opsional, Maks 5 MB)
+        </label>
+        <input
+          id="foto"
+          name="foto"
+          type="file"
+          accept="image/*"
+          class="block w-full text-sm text-gray-700 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 focus:outline-none file:mr-3 file:py-2 file:px-3.5 file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+        />
+        <p id="fotoPreviewName" class="text-xs text-gray-500 mt-1.5 hidden"></p>
+      </div>
+
+      <div>
+        <label for="isi_laporan" class="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+          Aduan
+        </label>
+        <textarea
+          id="isi_laporan"
+          name="isi_laporan"
+          rows="4"
+          required
+          placeholder="Jelaskan lokasi, waktu, dan detail aduan Anda di sini..."
+          class="w-full px-3.5 py-2.5 text-sm text-gray-800 bg-gray-50 border border-gray-300 rounded-lg focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none transition"
+        ></textarea>
+      </div>
+
+      <div class="flex flex-col-reverse sm:flex-row gap-3 pt-2">
+        <a
+          href="{% url 'index' %}"
+          class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-gray-300 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition"
+        >
+          Batal
+        </a>
+        <button
+          type="submit"
+          onclick="return confirm('Yakin ingin mengirim aduan ini?')"
+          class="flex-1 font-semibold text-sm inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition cursor-pointer"
+        >
+          Submit Aduan
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const fileInput = document.getElementById('foto');
+    const previewLabel = document.getElementById('fotoPreviewName');
+    if (fileInput && previewLabel) {
+      fileInput.addEventListener('change', function () {
+        if (this.files && this.files[0]) {
+          const sizeMb = (this.files[0].size / (1024 * 1024)).toFixed(2);
+          previewLabel.textContent = 'File dipilih: ' + this.files[0].name + ' (' + sizeMb + ' MB)';
+          previewLabel.classList.remove('hidden');
+        } else {
+          previewLabel.classList.add('hidden');
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

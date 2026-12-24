@@ -1,0 +1,201 @@
+{% extends 'layout/t_main.html' %}
+{% load static %}
+
+{% block title %}Dashboard — 17 Report{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-5">
+  <!-- Kartu Statistik Ringkas -->
+  <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
+      <p class="text-xs font-semibold text-gray-500 uppercase">Total</p>
+      <p class="text-2xl font-bold text-gray-900 mt-1">{{ stats.total }}</p>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
+      <p class="text-xs font-semibold text-blue-600 uppercase">Sent</p>
+      <p class="text-2xl font-bold text-gray-900 mt-1">{{ stats.sent }}</p>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
+      <p class="text-xs font-semibold text-amber-600 uppercase">Progress</p>
+      <p class="text-2xl font-bold text-gray-900 mt-1">{{ stats.progress }}</p>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
+      <p class="text-xs font-semibold text-green-600 uppercase">Done</p>
+      <p class="text-2xl font-bold text-gray-900 mt-1">{{ stats.done }}</p>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 col-span-2 sm:col-span-1">
+      <p class="text-xs font-semibold text-red-600 uppercase">Dennied</p>
+      <p class="text-2xl font-bold text-gray-900 mt-1">{{ stats.dennied }}</p>
+    </div>
+  </div>
+
+  <!-- Header & CTA -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Dashboard</h1>
+        <p class="text-sm text-gray-500 mt-1">Pantau status dan tanggapan laporan pengaduan Anda.</p>
+      </div>
+      <a
+        href="{% url 'addReport' %}"
+        class="inline-flex items-center justify-center bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-lg shadow-sm transition shrink-0"
+      >
+        <i class="fas fa-plus mr-2"></i>
+        <span>Adukan Masalah Baru</span>
+      </a>
+    </div>
+
+    <!-- Filter & Pencarian -->
+    <form method="get" action="{% url 'index' %}" class="mt-5 pt-5 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div>
+        <label for="filter_kategori" class="block text-xs font-semibold uppercase tracking-wide text-gray-600 mb-1">Kategori</label>
+        <select
+          id="filter_kategori"
+          name="kategori"
+          class="w-full text-sm bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-gray-700 focus:bg-white focus:border-indigo-500 focus:outline-none"
+        >
+          <option value="">Semua Kategori</option>
+          {% for kat in kategori_choices %}
+            <option value="{{ kat }}" {% if selected_kategori == kat %}selected{% endif %}>{{ kat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label for="filter_status" class="block text-xs font-semibold uppercase tracking-wide text-gray-600 mb-1">Status</label>
+        <select
+          id="filter_status"
+          name="status"
+          class="w-full text-sm bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-gray-700 focus:bg-white focus:border-indigo-500 focus:outline-none"
+        >
+          <option value="">Semua Status</option>
+          {% for st in status_choices %}
+            <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label for="filter_q" class="block text-xs font-semibold uppercase tracking-wide text-gray-600 mb-1">Cari Aduan / Tanggapan</label>
+        <input
+          id="filter_q"
+          name="q"
+          type="text"
+          value="{{ search_query }}"
+          placeholder="Ketik kata kunci..."
+          class="w-full text-sm bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-gray-700 focus:bg-white focus:border-indigo-500 focus:outline-none"
+        />
+      </div>
+
+      <div class="flex items-end gap-2">
+        <button
+          type="submit"
+          class="flex-1 inline-flex items-center justify-center bg-gray-800 hover:bg-gray-900 text-white text-sm font-medium px-4 py-2 rounded-lg transition cursor-pointer"
+        >
+          <i class="fas fa-search mr-2 text-xs"></i>Filter
+        </button>
+        <a
+          href="{% url 'index' %}"
+          class="inline-flex items-center justify-center bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-3 py-2 rounded-lg transition"
+          title="Reset filter"
+        >
+          Reset
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Tabel Aduan -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+    <div class="w-full overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-gray-50 border-b border-gray-200 text-xs uppercase tracking-wider text-gray-600 font-semibold">
+            <th class="py-3.5 px-4 whitespace-nowrap">No</th>
+            <th class="py-3.5 px-4 whitespace-nowrap">Kategori</th>
+            <th class="py-3.5 px-4 min-w-[220px]">Aduan</th>
+            <th class="py-3.5 px-4 whitespace-nowrap">Tanggal Aduan</th>
+            <th class="py-3.5 px-4 whitespace-nowrap">Foto</th>
+            <th class="py-3.5 px-4 min-w-[200px]">Tanggapan</th>
+            <th class="py-3.5 px-4 whitespace-nowrap">Tanggal Respon</th>
+            <th class="py-3.5 px-4 whitespace-nowrap">Status Aduan</th>
+            <th class="py-3.5 px-4 whitespace-nowrap text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100 text-sm text-gray-700">
+          {% for data in obj %}
+            <tr class="hover:bg-gray-50/70 transition">
+              <td class="py-3.5 px-4 whitespace-nowrap font-medium text-gray-900">
+                {{ forloop.counter0|add:obj.start_index }}
+              </td>
+              <td class="py-3.5 px-4 whitespace-nowrap font-medium">
+                {{ data.kategori }}
+              </td>
+              <td class="py-3.5 px-4 max-w-xs truncate" title="{{ data.isi_laporan }}">
+                {{ data.isi_laporan }}
+              </td>
+              <td class="py-3.5 px-4 whitespace-nowrap text-xs text-gray-500">
+                {{ data.created_at|date:"d M Y H:i" }}
+              </td>
+              <td class="py-3.5 px-4 whitespace-nowrap">
+                {% if data.foto %}
+                  <a href="{{ data.foto.url }}" target="_blank" rel="noopener noreferrer">
+                    <img class="w-14 h-14 object-cover rounded-lg border border-gray-200" src="{{ data.foto.url }}" alt="Foto aduan">
+                  </a>
+                {% else %}
+                  <span class="text-xs text-gray-400 italic">Tidak ada foto</span>
+                {% endif %}
+              </td>
+              <td class="py-3.5 px-4 max-w-xs truncate" title="{{ data.tanggapan }}">
+                {% if data.tanggapan %}
+                  {{ data.tanggapan }}
+                {% else %}
+                  <span class="text-xs text-gray-400 italic">Belum ada tanggapan</span>
+                {% endif %}
+              </td>
+              <td class="py-3.5 px-4 whitespace-nowrap text-xs text-gray-500">
+                {{ data.updated_at|date:"d M Y H:i" }}
+              </td>
+              <td class="py-3.5 px-4 whitespace-nowrap font-semibold">
+                {% if data.status == 'Done' %}
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs bg-green-100 text-green-700">
+                    <i class="fas fa-check-circle mr-1.5"></i>{{ data.status }}
+                  </span>
+                {% elif data.status == 'Sent' %}
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs bg-blue-100 text-blue-700">
+                    <i class="fas fa-paper-plane mr-1.5"></i>{{ data.status }}
+                  </span>
+                {% elif data.status == 'Progress' %}
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs bg-amber-100 text-amber-700">
+                    <i class="fas fa-spinner mr-1.5"></i>{{ data.status }}
+                  </span>
+                {% else %}
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs bg-red-100 text-red-700">
+                    <i class="fas fa-times-circle mr-1.5"></i>{{ data.status }}
+                  </span>
+                {% endif %}
+              </td>
+              <td class="py-3.5 px-4 whitespace-nowrap text-right">
+                <a
+                  href="{% url 'reportDetail' data.pk %}"
+                  class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 transition"
+                >
+                  Detail
+                </a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="9" class="py-10 px-4 text-center text-sm text-gray-500">
+                Belum ada aduan yang sesuai dengan filter atau belum pernah dilaporkan.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% include 'pagination.html' %}
+  </div>
+</div>
+{% endblock %}
