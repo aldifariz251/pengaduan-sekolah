@@ -1,0 +1,217 @@
+{% extends 'layout/t_main.html' %}
+
+{% block title %}Kelola Aduan — {{ site_setting.app_name|default:"Sistem Pengaduan" }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-5">
+  <!-- Ringkasan Statistik -->
+  <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
+      <p class="text-xs font-semibold text-gray-500 uppercase">Total Aduan</p>
+      <p class="text-2xl font-bold text-gray-900 mt-1">{{ stats.total }}</p>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
+      <p class="text-xs font-semibold text-blue-600 uppercase">Sent</p>
+      <p class="text-2xl font-bold text-gray-900 mt-1">{{ stats.sent }}</p>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
+      <p class="text-xs font-semibold text-amber-600 uppercase">Progress</p>
+      <p class="text-2xl font-bold text-gray-900 mt-1">{{ stats.progress }}</p>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
+      <p class="text-xs font-semibold text-green-600 uppercase">Done</p>
+      <p class="text-2xl font-bold text-gray-900 mt-1">{{ stats.done }}</p>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 col-span-2 sm:col-span-1">
+      <p class="text-xs font-semibold text-red-600 uppercase">Dennied</p>
+      <p class="text-2xl font-bold text-gray-900 mt-1">{{ stats.dennied }}</p>
+    </div>
+  </div>
+
+  <!-- Header, Tombol Pintasan Cepat & Filter -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Kelola Aduan Masuk</h1>
+        <p class="text-sm text-gray-500 mt-1">Tinjau laporan pelapor, perbarui status, dan berikan tanggapan langsung di sini.</p>
+      </div>
+
+      <!-- Tombol Pintasan Cepat -->
+      <div class="flex flex-wrap items-center gap-2">
+        <a
+          href="{% url 'index' %}"
+          class="inline-flex items-center px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 transition"
+        >
+          <i class="fas fa-user mr-2"></i>Buka Mode Pelapor
+        </a>
+        {% if request.user.is_superuser or request.user.profile.role == "superadmin" %}
+          <a
+            href="{% url 'siteSettings' %}"
+            class="inline-flex items-center px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 transition"
+          >
+            <i class="fas fa-cog mr-2"></i>Pengaturan Aplikasi
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <form method="get" action="{% url 'manageReports' %}" class="mt-5 pt-5 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div>
+        <label for="filter_kategori" class="block text-xs font-semibold uppercase tracking-wide text-gray-600 mb-1">Kategori</label>
+        <select
+          id="filter_kategori"
+          name="kategori"
+          class="w-full text-sm bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-gray-700 focus:bg-white focus:border-indigo-500 focus:outline-none"
+        >
+          <option value="">Semua Kategori</option>
+          {% for kat in kategori_choices %}
+            <option value="{{ kat }}" {% if selected_kategori == kat %}selected{% endif %}>{{ kat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label for="filter_status" class="block text-xs font-semibold uppercase tracking-wide text-gray-600 mb-1">Status</label>
+        <select
+          id="filter_status"
+          name="status"
+          class="w-full text-sm bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-gray-700 focus:bg-white focus:border-indigo-500 focus:outline-none"
+        >
+          <option value="">Semua Status</option>
+          {% for st in status_choices %}
+            <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label for="filter_q" class="block text-xs font-semibold uppercase tracking-wide text-gray-600 mb-1">Cari Pelapor / Isi / Tanggapan</label>
+        <input
+          id="filter_q"
+          name="q"
+          type="text"
+          value="{{ search_query }}"
+          placeholder="Ketik kata kunci..."
+          class="w-full text-sm bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-gray-700 focus:bg-white focus:border-indigo-500 focus:outline-none"
+        />
+      </div>
+
+      <div class="flex items-end gap-2">
+        <button
+          type="submit"
+          class="flex-1 inline-flex items-center justify-center bg-gray-800 hover:bg-gray-900 text-white text-sm font-medium px-4 py-2 rounded-lg transition cursor-pointer"
+        >
+          <i class="fas fa-search mr-2 text-xs"></i>Filter
+        </button>
+        <a
+          href="{% url 'manageReports' %}"
+          class="inline-flex items-center justify-center bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-3 py-2 rounded-lg transition"
+        >
+          Reset
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Daftar & Form Tanggapan/Status per Aduan -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+    <div class="w-full overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-gray-50 border-b border-gray-200 text-xs uppercase tracking-wider text-gray-600 font-semibold">
+            <th class="py-3.5 px-4 whitespace-nowrap">ID & Pelapor</th>
+            <th class="py-3.5 px-4 whitespace-nowrap">Kategori</th>
+            <th class="py-3.5 px-4 min-w-[240px]">Laporan & Foto</th>
+            <th class="py-3.5 px-4 min-w-[280px]">Tanggapan & Status</th>
+            <th class="py-3.5 px-4 whitespace-nowrap text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100 text-sm text-gray-700 align-top">
+          {% for data in obj %}
+            <tr class="hover:bg-gray-50/60 transition">
+              <td class="py-4 px-4 whitespace-nowrap">
+                <p class="font-bold text-gray-900">#{{ data.id }}</p>
+                <p class="text-xs font-medium text-gray-700 mt-0.5">
+                  {{ data.user.username|default:"Anonim" }}
+                </p>
+                {% if data.user.profile.profesi %}
+                  <span class="inline-block text-[11px] text-gray-500">{{ data.user.profile.profesi }}</span>
+                {% endif %}
+                <p class="text-[11px] text-gray-400 mt-1">{{ data.created_at|date:"d M Y, H:i" }}</p>
+              </td>
+
+              <td class="py-4 px-4 whitespace-nowrap">
+                <span class="inline-block text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-md">
+                  {{ data.kategori }}
+                </span>
+              </td>
+
+              <td class="py-4 px-4 max-w-sm">
+                <p class="text-sm text-gray-800 whitespace-pre-line break-words">{{ data.isi_laporan }}</p>
+                {% if data.foto %}
+                  <a href="{{ data.foto.url }}" target="_blank" rel="noopener noreferrer" class="inline-block mt-2">
+                    <img src="{{ data.foto.url }}" alt="Foto aduan #{{ data.id }}" class="w-20 h-20 object-cover rounded-lg border border-gray-200">
+                  </a>
+                {% endif %}
+              </td>
+
+              <td class="py-4 px-4 min-w-[280px]">
+                <form method="post" action="{% url 'updateReport' data.pk %}" class="space-y-2.5">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+
+                  <div>
+                    <label class="block text-[11px] font-semibold uppercase text-gray-500 mb-1">Status</label>
+                    <select
+                      name="status"
+                      class="w-full text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-lg px-2.5 py-1.5 text-gray-800 focus:bg-white focus:border-indigo-500 focus:outline-none"
+                    >
+                      {% for st in status_choices %}
+                        <option value="{{ st }}" {% if data.status == st %}selected{% endif %}>{{ st }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label class="block text-[11px] font-semibold uppercase text-gray-500 mb-1">Tanggapan</label>
+                    <textarea
+                      name="tanggapan"
+                      rows="2"
+                      placeholder="Tulis tanggapan untuk pelapor..."
+                      class="w-full text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-lg px-2.5 py-1.5 text-gray-800 focus:bg-white focus:border-indigo-500 focus:outline-none"
+                    >{{ data.tanggapan|default:'' }}</textarea>
+                  </div>
+
+                  <button
+                    type="submit"
+                    class="inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition cursor-pointer"
+                  >
+                    <i class="fas fa-save mr-1.5"></i>Simpan Respon
+                  </button>
+                </form>
+              </td>
+
+              <td class="py-4 px-4 whitespace-nowrap text-right">
+                <a
+                  href="{% url 'reportDetail' data.pk %}"
+                  class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 transition"
+                >
+                  Detail
+                </a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="5" class="py-10 px-4 text-center text-sm text-gray-500">
+                Tidak ada aduan masuk yang cocok dengan filter saat ini.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% include 'pagination.html' %}
+  </div>
+</div>
+{% endblock %}

@@ -7,4 +7,4 @@ class AppConfig(AppConfig):
     name = 'app'
 
     def ready(self):
-        import app.signals  # noqa: F401
+        import app.signals

@@ -1,6 +1,6 @@
 <footer class="bg-white border-t border-gray-200 py-3 px-4 sm:px-6 lg:px-8">
   <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-500">
-    <span>17 Report — Sistem Pengaduan</span>
-    <span>Dibuat oleh Aldi</span>
+    <span>{{ site_setting.app_name|default:"Sistem Pengaduan" }}{% if site_setting.tagline %} — {{ site_setting.tagline }}{% endif %}</span>
+    <span>{{ site_setting.footer_text|default:"© 2026 Sistem Pengaduan" }}</span>
   </div>
 </footer>
